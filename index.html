@@ -207,8 +207,8 @@ input{font-family:inherit}
   min-height:100dvh;position:relative;opacity:0;overflow-y:auto;overflow-x:hidden;
 }
 .cat-pizza-section{
-  min-height:100dvh;display:flex;flex-direction:column;
-  position:relative;padding-top:60px;
+  height:100dvh;display:flex;flex-direction:column;
+  position:relative;padding-top:60px;overflow:hidden;
   background:url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80') center/cover no-repeat;
 }
 .cat-pizza-section::before{
@@ -220,13 +220,13 @@ input{font-family:inherit}
 .c-hero-bg{
   position:relative;z-index:2;
   display:flex;align-items:center;justify-content:center;
-  padding:6px 0 0;
-  flex-shrink:0;
+  padding:8px 0 0;
+  flex:1;min-height:0;
   transition:opacity .4s ease;
 }
 .c-hero-bg img{
-  width:min(220px, 58vw);
-  height:min(220px, 58vw);
+  width:min(260px, 70vw);
+  height:min(260px, 70vw);
   object-fit:cover;
   border-radius:14px;
   display:block;
