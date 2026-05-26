@@ -1,0 +1,1600 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flame Pizzería 🔥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════ */
+:root{
+  --rojo:#E63329; --naranja:#F39B2D; --cobre:#C8923D;
+  --hueso:#FAF7F2; --carbon:#1A1715; --carbon2:#221E1B;
+  --carbon3:#2E2824; --muted:#9A8A7A;
+  --fd:'Cormorant Garamond',Georgia,serif;
+  --fb:'Space Grotesk',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:var(--fb);background:var(--carbon);color:var(--hueso);overflow-x:hidden}
+img{display:block;max-width:100%}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+input{font-family:inherit}
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+#header{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;
+  background:linear-gradient(to bottom,rgba(26,23,21,.95) 70%,transparent);
+}
+.h-logo{display:flex;align-items:center;gap:4px}
+.h-logo-wrap{display:inline-flex;align-items:center;gap:5px}
+.h-logo-flame{
+  font-size:1.15rem;line-height:1;
+  filter:drop-shadow(0 0 6px rgba(255,140,0,1));
+  animation:flamepulse 1.4s ease-in-out infinite alternate;
+}
+.h-logo-text{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.3rem;font-weight:900;letter-spacing:.1em;
+  background:linear-gradient(to bottom,#FF5533,#CC1100);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 1px 0 rgba(80,0,0,.5));
+  line-height:1;
+}
+/* clases antiguas — se eliminan del HTML pero por seguridad */
+.h-arch-overlay,.h-arch-mini,.h-brick-mini,.h-flame-mini{display:none}
+.h-actions{display:flex;gap:8px}
+.h-btn{
+  position:relative;width:42px;height:42px;border-radius:4px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(200,146,61,.25);
+  color:var(--hueso);font-size:1.1rem;display:flex;align-items:center;justify-content:center;
+  transition:.2s;
+}
+.h-btn:hover{background:rgba(200,146,61,.15);border-color:var(--cobre)}
+#cart-count{
+  position:absolute;top:-4px;right:-4px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--rojo);color:#fff;font-size:.65rem;font-weight:700;
+  display:none;align-items:center;justify-content:center;
+}
+
+/* ═══════════════════════════════════════════
+   LANDING — LOGO HORNO
+═══════════════════════════════════════════ */
+#landing{
+  position:fixed;inset:0;z-index:200;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:clamp(12px,3vw,24px);
+  overflow:hidden;
+  background:#080604;
+}
+
+/* Resplandor del fuego desde abajo */
+.l-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 100% 60% at 50% 100%, rgba(200,60,0,.45) 0%, rgba(120,30,0,.2) 40%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(255,130,0,.2) 0%, transparent 50%);
+  animation:bgpulse 3s ease-in-out infinite alternate;
+}
+@keyframes bgpulse{0%{opacity:.7}100%{opacity:1}}
+
+/* ── LOGO COMPLETO (arco + llama + texto) ── */
+.l-logo{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  gap:0;
+}
+
+/* Contenedor del arco SVG */
+.l-arch{
+  position:relative;
+  z-index:2;  /* ladrillos sobre el texto FLAME, igual que en el logo real */
+  width:clamp(380px,65vw,600px);
+  height:clamp(188px,32vw,298px);
+  pointer-events:none;
+  overflow:visible;
+  margin-bottom:clamp(-50px,-9vw,-30px);
+}
+#l-arch-svg{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  overflow:visible;
+}
+/* Permite que GSAP escale/rote cada ladrillo desde su propio centro */
+.lbrick{
+  transform-box:fill-box;
+  transform-origin:center;
+}
+
+/* Llama — en la apertura central del arco */
+.l-flame-icon{
+  position:absolute;
+  top:60%; left:50%;
+  transform:translate(-50%,-50%);
+  width:clamp(70px,13vw,100px);
+  height:auto;
+  pointer-events:none;
+  filter:drop-shadow(0 0 8px rgba(255,140,0,1)) drop-shadow(0 0 20px rgba(255,60,0,.7));
+  animation:flamepulse 1.6s ease-in-out infinite alternate;
+  z-index:2;
+}
+.l-flame-icon svg{
+  display:block;
+  width:100%;
+  height:auto;
+}
+@keyframes flamepulse{
+  0%{filter:drop-shadow(0 0 6px rgba(255,120,0,.7))}
+  100%{filter:drop-shadow(0 0 14px rgba(255,80,0,.95))}
+}
+
+/* Texto FLAME */
+.l-flame-text{
+  display:flex;align-items:center;justify-content:center;
+  gap:clamp(6px,1.5vw,10px);
+  line-height:1;
+  margin-top:2px;
+}
+.l-flame-text span{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(3rem,8.2vw,6.2rem);
+  font-weight:300;
+  letter-spacing:.02em;
+  color:#E63329;
+  -webkit-text-stroke:1.5px #FF8C00;
+  background:none;
+  -webkit-text-fill-color:#E63329;
+  paint-order:stroke fill;
+  line-height:1;
+}
+/* Ladrillos laterales — ocultos */
+.l-side-brick{display:none}
+
+/* Subtítulo y botón */
+.l-sub{
+  font-family:var(--fd);
+  font-size:clamp(.72rem,1.8vw,.95rem);
+  letter-spacing:.28em;text-transform:uppercase;
+  color:rgba(200,146,61,.7);
+  pointer-events:none;
+}
+#enter-btn{
+  position:relative;z-index:10;
+  font-family:var(--fd);
+  font-size:clamp(.9rem,2vw,1.1rem);
+  font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--hueso);
+  border:1.5px solid var(--cobre);
+  padding:12px 46px;border-radius:0;
+  background:rgba(200,146,61,.08);
+  box-shadow:0 0 22px rgba(200,146,61,.18);
+  transition:all .3s;
+}
+#enter-btn:hover{
+  background:rgba(200,146,61,.22);border-color:var(--naranja);
+  box-shadow:0 0 38px rgba(243,155,45,.35);transform:translateY(-2px);
+}
+
+/* Overlay de fuego para la transición */
+#l-fire{
+  position:absolute;inset:0;z-index:5;
+  background:radial-gradient(ellipse at 50% 50%, #FF8C00, #E63000, #8B0000);
+  opacity:0;pointer-events:none;border-radius:50%;
+  transform:scale(0);
+}
+
+/* ── Flash de transición ── */
+#flash{
+  position:fixed;inset:0;z-index:300;
+  background:radial-gradient(ellipse at 50% 80%, #FF8C00, #FF4500, #E63000);
+  opacity:0;pointer-events:none;
+}
+
+/* ══ CATÁLOGO MOBILE-FIRST ══ */
+#catalogo{
+  display:none;flex-direction:column;
+  min-height:100dvh;position:relative;opacity:0;overflow-y:auto;overflow-x:hidden;
+}
+.cat-pizza-section{
+  min-height:100dvh;display:flex;flex-direction:column;
+  position:relative;padding-top:60px;
+  background:url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80') center/cover no-repeat;
+}
+.cat-pizza-section::before{
+  content:'';position:absolute;inset:0;z-index:0;
+  background:rgba(6,3,1,.72);pointer-events:none;
+}
+
+/* Imagen contenida de la pizza */
+.c-hero-bg{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+  padding:6px 0 0;
+  flex-shrink:0;
+  transition:opacity .4s ease;
+}
+.c-hero-bg img{
+  width:min(220px, 58vw);
+  height:min(220px, 58vw);
+  object-fit:cover;
+  border-radius:14px;
+  display:block;
+  box-shadow:0 8px 40px rgba(0,0,0,.7);
+}
+
+/* Nombre pizza */
+.cat-overlay{
+  position:relative;z-index:2;
+  flex-shrink:0;
+  padding:6px 20px 0;
+  text-align:center;
+}
+.cat-info{max-width:500px;width:100%;margin:0 auto}
+#hero-nombre{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(1.8rem,7vw,2.8rem);
+  font-weight:600;line-height:1.05;
+  color:#FAF7F2;
+  text-shadow:0 2px 0 rgba(0,0,0,.9),0 8px 32px rgba(0,0,0,.95);
+  transition:opacity .25s;
+  letter-spacing:-.01em;
+}
+#hero-desc{
+  font-size:clamp(.75rem,2.8vw,.82rem);
+  line-height:1.5;color:rgba(250,247,242,.72);
+  margin-top:4px;
+  text-shadow:0 1px 8px rgba(0,0,0,1);
+  transition:opacity .25s;
+}
+
+/* Panel inferior — tarjeta de acción + chips */
+.cat-panel{
+  position:relative;z-index:2;
+  background:transparent;
+  flex-shrink:0;
+  display:flex;flex-direction:column;
+  margin-top:6px;
+}
+
+/* Tarjeta glassmorphism con faína + qty + precio + botón */
+.cat-action-overlay{
+  margin:0 14px;
+  padding:10px 14px 10px;
+  display:flex;flex-direction:column;
+  gap:7px;
+  background:rgba(12,8,5,.68);
+  border:1px solid rgba(200,146,61,.22);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+
+/* Fila precio + botón */
+.cat-price-row{
+  display:flex;align-items:center;gap:8px;
+}
+
+/* Botón añadir */
+#hero-add{
+  flex:1;padding:8px 8px;
+  font-size:.6rem;letter-spacing:.04em;
+  min-width:0;
+}
+
+/* Fila chips — debajo de la foto grande */
+.cat-chips-all-wrap{
+  display:flex;align-items:center;gap:4px;
+  padding:8px 6px 14px;
+  background:rgba(6,4,2,.65);
+  border-top:1px solid rgba(200,146,61,.18);
+  margin-top:0;
+}
+.cat-chips-arrow{
+  flex-shrink:0;width:24px;height:48px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;color:rgba(255,255,255,.85);
+  cursor:pointer;transition:.2s;border:none;background:none;padding:0;
+}
+.cat-chips-arrow:hover{color:#fff;}
+.cat-chips-all{
+  display:flex;justify-content:flex-start;gap:8px;
+  flex:1;min-width:0;
+  overflow-x:auto;overflow-y:visible;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding:6px 4px 4px;
+}
+
+/* CHIP circular */
+.pchip{
+  flex:0 0 auto;width:52px;
+  scroll-snap-align:start;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;
+}
+.pchip .ci{
+  width:min(46px,11vw);height:min(46px,11vw);border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.18);
+  overflow:hidden;background:#1a0e06;
+  transition:.22s;
+  box-shadow:0 2px 8px rgba(0,0,0,.6);
+}
+.cat-chips-all .pchip .cn{
+  display:block;
+  font-size:.55rem;text-align:center;
+  color:rgba(250,247,242,.85);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  width:100%;letter-spacing:.01em;font-weight:500;
+}
+.cat-chips-all .pchip.active .cn{color:#FF8C00;font-weight:700;}
+.pchip .ci img{width:100%;height:100%;object-fit:cover;border-radius:50%;transition:.3s}
+.pchip:hover .ci{
+  border-color:rgba(255,140,0,.6);
+}
+.pchip.active .ci{
+  border-color:#FF8C00;border-width:2px;
+}
+/* Glow en el wrapper (no en .ci que tiene overflow:hidden) */
+.pchip.active{
+  filter:drop-shadow(0 0 6px rgba(255,140,0,.75));
+}
+
+/* spacer */
+
+/* Tabs — hidden but kept for JS compatibility */
+.cat-tabs-row{display:flex;gap:8px;padding:6px 16px 0;justify-content:center}
+
+/* Bump mini */
+#bump-mini{
+  width:100%;
+  display:flex;flex-direction:row;gap:6px;flex-wrap:wrap;
+}
+.bm-item{display:flex;align-items:center;gap:5px;cursor:pointer;background:rgba(0,0,0,.35);padding:4px 8px;border:1px solid rgba(200,146,61,.15)}
+.bm-item input[type=checkbox]{width:12px;height:12px;accent-color:var(--naranja);cursor:pointer;flex-shrink:0}
+.bm-item label{font-size:.68rem;color:rgba(250,247,242,.75);cursor:pointer;white-space:nowrap}
+.bm-item .bm-precio{font-size:.64rem;color:var(--naranja);font-weight:700}
+
+#hero-precio{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(1.3rem,5vw,1.7rem);font-weight:600;color:#F39B2D;text-shadow:0 0 14px rgba(243,155,45,.5),0 2px 8px rgba(0,0,0,.9);white-space:nowrap;margin-left:auto;}
+
+/* Lista empanadas */
+.menu-list{padding:4px 0;overflow-y:auto;max-height:180px}
+.mlist-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);
+  gap:12px;cursor:pointer;transition:background .2s;
+}
+.mlist-item:hover{background:rgba(200,146,61,.06)}
+.mlist-info{flex:1}
+.mlist-nombre{font-family:var(--fd);font-size:1.05rem;font-weight:600;color:var(--hueso);margin-bottom:2px}
+.mlist-desc{font-size:.75rem;color:var(--muted);line-height:1.4}
+.mlist-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.mlist-precio{font-family:var(--fd);font-size:1.1rem;font-weight:700;color:var(--naranja)}
+.mlist-add{
+  font-size:.72rem;font-weight:600;letter-spacing:.06em;
+  color:var(--cobre);border:1px solid rgba(200,146,61,.4);
+  padding:5px 12px;border-radius:0;transition:.2s;white-space:nowrap;
+}
+.mlist-add:hover{background:rgba(200,146,61,.15);border-color:var(--naranja);color:var(--hueso)}
+
+/* Qty, btn-add, order-bump */
+.qty{
+  display:flex;align-items:center;
+  background:rgba(255,255,255,.06);border:1px solid rgba(200,146,61,.3);
+  border-radius:0;overflow:hidden;
+}
+.qty button{width:30px;height:30px;font-size:1rem;color:var(--cobre);transition:.2s}
+.qty button:hover{background:rgba(200,146,61,.18)}
+.qty input{
+  width:44px;text-align:center;background:none;border:none;
+  color:var(--hueso);font-size:.95rem;font-weight:600;
+  -moz-appearance:textfield;
+}
+.qty input::-webkit-inner-spin-button,.qty input::-webkit-outer-spin-button{-webkit-appearance:none}
+#order-bump{width:100%;border-top:1px solid rgba(200,146,61,.2);padding-top:10px}
+.bump-title{font-family:var(--fd);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cobre);margin-bottom:8px}
+.bi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
+.bl{display:flex;align-items:center;gap:8px;cursor:pointer;flex:1}
+.bl input[type=checkbox]{width:15px;height:15px;accent-color:var(--naranja)}
+.bn{font-size:.87rem;color:var(--hueso)}
+.bp{font-size:.82rem;color:var(--cobre);font-weight:600;margin-left:auto;padding-right:8px}
+.bqw{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.05);border:1px solid rgba(200,146,61,.2);border-radius:0;padding:1px 5px}
+.bqw button{width:22px;height:22px;font-size:.9rem;color:var(--cobre);display:flex;align-items:center;justify-content:center}
+.btn-add{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--fb);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:#FAF7F2;background:rgba(230,51,41,.18);
+  border:1.5px solid rgba(230,51,41,.65);
+  padding:10px 12px;border-radius:0;
+  transition:all .3s;
+  box-shadow:0 0 20px rgba(230,51,41,.15),inset 0 1px 0 rgba(255,255,255,.06);
+  white-space:nowrap;flex-shrink:0;
+}
+.btn-add:hover{
+  background:rgba(230,51,41,.35);border-color:#E63329;
+  box-shadow:0 0 36px rgba(230,51,41,.4);
+  transform:translateY(-1px);color:#fff;
+}
+.btn-add.ok{border-color:#5A9A4A;color:#8AD67A;box-shadow:0 0 16px rgba(90,154,74,.28);background:rgba(42,122,31,.2)}
+.tab{
+  font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);padding:6px 20px;border-radius:0;
+  border:none;border-bottom:2px solid transparent;transition:.22s;flex-shrink:0;
+}
+.tab:hover{color:var(--cobre)}
+.tab.active{color:var(--naranja);border-bottom-color:var(--naranja)}
+
+/* ═══════════════════════════════════════════
+   MODAL MOBILE
+═══════════════════════════════════════════ */
+#movl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:300;backdrop-filter:blur(3px)}
+#movl.on{display:block}
+#modal{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:301;
+  background:linear-gradient(170deg,#221A14,#1A1410,#120E0C);
+  border-top:1px solid rgba(200,146,61,.3);border-radius:0;
+  padding:22px 20px 30px;max-height:90vh;overflow-y:auto;
+}
+#modal.on{display:block}
+.mhandle{width:38px;height:4px;background:rgba(200,146,61,.28);border-radius:2px;margin:0 auto 18px}
+.mclose{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.08);color:var(--hueso);font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.mimg{width:120px;height:120px;border-radius:50%;overflow:hidden;border:2px solid rgba(200,146,61,.32);margin:0 auto 12px;background:var(--carbon3)}
+.mimg img{width:100%;height:100%;object-fit:cover}
+#m-nombre{font-family:var(--fd);font-size:1.75rem;font-weight:700;text-align:center;margin-bottom:6px}
+#m-desc{font-size:.84rem;line-height:1.6;color:rgba(250,247,242,.6);text-align:center;margin-bottom:10px}
+#m-precio{font-family:var(--fd);font-size:1.85rem;font-weight:700;color:var(--naranja);text-align:center;margin-bottom:14px}
+.m-qty-row{display:flex;justify-content:center;margin-bottom:14px}
+#m-bump{border-top:1px solid rgba(200,146,61,.2);padding-top:12px;margin-bottom:16px}
+#m-add{width:100%;text-align:center}
+
+/* ═══════════════════════════════════════════
+   CARRITO DRAWER
+═══════════════════════════════════════════ */
+#covl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:400;backdrop-filter:blur(2px)}
+#covl.on{display:block}
+#drawer{
+  position:fixed;top:0;right:0;bottom:0;z-index:401;
+  width:min(400px,100vw);
+  background:linear-gradient(160deg,#221E1B,#1A1715);
+  border-left:1px solid rgba(200,146,61,.22);
+  display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);
+}
+#drawer.on{transform:translateX(0)}
+.dr-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid rgba(200,146,61,.18)}
+.dr-title{font-family:var(--fd);font-size:1.3rem;font-weight:700}
+#dr-close{width:32px;height:32px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--muted);display:flex;align-items:center;justify-content:center;transition:.2s}
+#dr-close:hover{background:rgba(200,146,61,.15);color:var(--hueso)}
+#dr-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:.87rem}
+#dr-items{flex:1;overflow-y:auto;padding:10px 0;scrollbar-width:thin;scrollbar-color:rgba(200,146,61,.18) transparent}
+.dline{padding:10px 22px;border-bottom:1px solid rgba(255,255,255,.04);display:flex;flex-direction:column;gap:4px}
+.dli{display:flex;justify-content:space-between;gap:8px}
+.dln{font-size:.89rem;flex:1}
+.dlp{font-size:.88rem;font-weight:700;color:var(--naranja);white-space:nowrap}
+.dlc{display:flex;align-items:center;gap:5px}
+.qb{width:26px;height:26px;border-radius:0;background:rgba(255,255,255,.07);color:var(--cobre);font-size:.95rem;display:flex;align-items:center;justify-content:center;transition:.2s}
+.qb:hover{background:rgba(200,146,61,.2)}
+.qv{min-width:24px;text-align:center;font-size:.87rem;font-weight:600}
+.db{margin-left:6px;width:24px;height:24px;border-radius:0;background:rgba(230,51,41,.1);color:rgba(230,51,41,.55);font-size:.7rem;display:flex;align-items:center;justify-content:center;transition:.2s}
+.db:hover{background:rgba(230,51,41,.22);color:var(--rojo)}
+.dr-foot{padding:16px 22px;border-top:1px solid rgba(200,146,61,.18);display:flex;flex-direction:column;gap:13px}
+.dr-total-row{display:flex;justify-content:space-between;align-items:center}
+.dr-total-lbl{font-family:var(--fd);font-size:1rem;color:var(--muted)}
+#dr-total{font-family:var(--fd);font-size:1.5rem;font-weight:700;color:var(--naranja)}
+#dr-checkout{
+  width:100%;font-family:var(--fd);font-size:1rem;font-weight:700;letter-spacing:.06em;
+  color:#fff;background:linear-gradient(135deg,#2A7A1F,#1F5C16);
+  border:1.5px solid #4AB53A;padding:13px;border-radius:0;
+  transition:all .3s;box-shadow:0 4px 16px rgba(42,122,31,.28);
+}
+#dr-checkout:hover:not(:disabled){background:linear-gradient(135deg,#3A9A2A,#2A7A1F);box-shadow:0 4px 26px rgba(74,181,58,.36);transform:translateY(-2px)}
+#dr-checkout:disabled{opacity:.36;cursor:not-allowed;transform:none}
+
+/* ═══════════════════════════════════════════
+   EMPANADAS + FOOTER
+═══════════════════════════════════════════ */
+.emp-section{
+  background:#100C09;
+  padding:32px 0 24px;
+  position:relative;z-index:2;
+}
+.emp-header{
+  padding:0 20px 16px;
+  border-bottom:1px solid rgba(200,146,61,.2);
+  margin-bottom:16px;
+}
+.emp-title{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:2rem;font-weight:600;
+  color:var(--hueso);letter-spacing:.03em;
+}
+.emp-sub{
+  font-size:.75rem;color:var(--muted);letter-spacing:.12em;
+  text-transform:uppercase;margin-top:3px;
+}
+.emp-slider-wrap{overflow-x:auto;scrollbar-width:none;padding:0 16px 8px;}
+.emp-slider-wrap::-webkit-scrollbar{display:none}
+.emp-slider{
+  display:flex;gap:12px;width:max-content;
+}
+.emp-card{
+  width:160px;flex-shrink:0;
+  background:rgba(30,20,12,.8);
+  border:1px solid rgba(200,146,61,.18);
+  border-radius:12px;padding:14px 12px;
+  display:flex;flex-direction:column;gap:6px;
+  cursor:pointer;transition:.2s;
+}
+.emp-card:hover{border-color:rgba(200,146,61,.5);transform:translateY(-2px);}
+.emp-card-nombre{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:1rem;font-weight:600;color:var(--hueso);line-height:1.2;
+}
+.emp-card-desc{font-size:.7rem;color:var(--muted);line-height:1.4;flex:1;}
+.emp-card-footer{
+  display:flex;align-items:center;justify-content:space-between;margin-top:4px;
+}
+.emp-card-precio{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:1.05rem;font-weight:600;color:var(--naranja);
+}
+.emp-card-add{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--rojo);color:#fff;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+  border:none;cursor:pointer;transition:.15s;
+}
+.emp-card-add:hover{background:var(--naranja);}
+
+/* Footer */
+.site-footer{
+  background:#080604;
+  border-top:1px solid rgba(200,146,61,.15);
+  padding:28px 20px 40px;
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  position:relative;z-index:2;
+}
+.site-footer .footer-logo{
+  display:flex;align-items:center;gap:6px;margin-bottom:4px;
+}
+.footer-sub{font-size:.75rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;}
+.footer-copy{font-size:.65rem;color:rgba(154,138,122,.45);margin-top:4px;}
+
+/* ═══════════════════════════════════════════
+   POST-COMPRA
+═══════════════════════════════════════════ */
+#postcompra{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:radial-gradient(ellipse at 50% 70%,rgba(90,26,10,.85) 0%,rgba(14,11,9,.97) 60%);
+  flex-direction:column;align-items:center;justify-content:center;gap:26px;cursor:pointer;
+}
+.pc-oven{position:relative;width:min(240px,62vw);height:min(170px,44vw);border-radius:min(120px,31vw) min(120px,31vw) 0 0;background:linear-gradient(170deg,#2A2017,#1A1410);border:2px solid #3A2E1E;border-bottom:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pc-int{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:80%;height:88%;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 80%,#5A1A0A 0%,#2D0F07 40%,#1A0905 100%)}
+#pc-glow{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:80%;height:88%;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 90%,rgba(243,155,45,.75) 0%,rgba(230,51,41,.45) 30%,transparent 70%);opacity:0}
+#pc-pizza{position:relative;z-index:2;font-size:clamp(2.8rem,7vw,4.2rem);filter:drop-shadow(0 0 18px rgba(243,155,45,.55))}
+#pc-door{position:absolute;bottom:0;left:0;right:0;height:100%;background:linear-gradient(to top,#1A1410,#2A2017);transform:scaleY(0);transform-origin:top center}
+#pc-msg{text-align:center;padding:0 22px}
+#pc-msg h2{font-family:var(--fd);font-size:clamp(1.5rem,4.5vw,2.2rem);color:var(--naranja);margin-bottom:8px;text-shadow:0 0 18px rgba(243,155,45,.35)}
+#pc-msg p{font-size:clamp(.83rem,1.7vw,.97rem);color:rgba(250,247,242,.58)}
+.pc-hint{font-size:.73rem;color:var(--muted);margin-top:10px}
+
+/* ═══════════════════════════════════════════
+   CHECKOUT FORM
+═══════════════════════════════════════════ */
+#chk-ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:450;backdrop-filter:blur(3px)}
+#chk-ovl.on{display:block}
+#chk-modal{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:451;
+  background:linear-gradient(170deg,#211910,#1A1410,#120E0C);
+  border-top:1px solid rgba(200,146,61,.3);border-radius:0;
+  max-height:92vh;overflow-y:auto;
+}
+#chk-modal.on{display:block}
+.chk-handle{width:40px;height:4px;background:rgba(200,146,61,.28);border-radius:2px;margin:14px auto 0}
+.chk-head{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 8px}
+.chk-title{font-family:var(--fd);font-size:1.22rem;font-weight:700}
+#chk-close{width:30px;height:30px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--muted);font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:.2s}
+#chk-close:hover{background:rgba(200,146,61,.15);color:var(--hueso)}
+/* Resumen */
+#chk-summary{padding:10px 22px 12px;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
+.chk-row{display:flex;justify-content:space-between;font-size:.84rem;padding:3px 0;color:rgba(250,247,242,.7)}
+.chk-total-row{display:flex;justify-content:space-between;padding-top:8px;margin-top:6px;border-top:1px solid rgba(200,146,61,.2)}
+.chk-total-row span:first-child{font-family:var(--fd);font-size:.95rem;color:var(--muted)}
+.chk-total-row span:last-child{font-family:var(--fd);font-size:1.18rem;font-weight:700;color:var(--naranja)}
+/* Campos */
+.chk-fields{padding:12px 22px;display:flex;flex-direction:column;gap:9px}
+.chk-field{display:flex;flex-direction:column;gap:3px}
+.chk-field label{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--cobre)}
+.chk-field input,.chk-field textarea{
+  background:rgba(255,255,255,.05);border:1px solid rgba(200,146,61,.22);border-radius:0;
+  padding:10px 14px;color:var(--hueso);font-size:.9rem;outline:none;
+  transition:border-color .2s;font-family:var(--fb);
+}
+.chk-field textarea{resize:none;height:62px}
+.chk-field input:focus,.chk-field textarea:focus{border-color:rgba(200,146,61,.55);background:rgba(255,255,255,.08)}
+.chk-field input::placeholder,.chk-field textarea::placeholder{color:rgba(154,138,122,.45)}
+/* Botones de pago */
+.chk-pay-section{padding:8px 22px 32px;display:flex;flex-direction:column;gap:9px}
+.chk-pay-lbl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--cobre)}
+#chk-mp{
+  width:100%;padding:13px;border-radius:0;
+  font-family:var(--fd);font-size:1rem;font-weight:700;letter-spacing:.05em;
+  background:linear-gradient(135deg,#009EE3,#0070B0);border:1.5px solid #00B4FF;color:#fff;
+  transition:all .3s;box-shadow:0 4px 16px rgba(0,158,227,.25);
+}
+#chk-mp:hover:not(:disabled){background:linear-gradient(135deg,#00B4FF,#0090D0);box-shadow:0 4px 24px rgba(0,180,255,.38);transform:translateY(-2px)}
+#chk-mp:disabled{opacity:.42;cursor:not-allowed}
+.chk-mp-note{font-size:.69rem;color:var(--muted);text-align:center;margin-top:-4px}
+#chk-wa{
+  width:100%;padding:13px;border-radius:0;
+  font-family:var(--fd);font-size:1rem;font-weight:700;letter-spacing:.05em;
+  background:linear-gradient(135deg,#1FA34B,#157A36);border:1.5px solid #25D366;color:#fff;
+  transition:all .3s;box-shadow:0 4px 16px rgba(37,211,102,.22);
+}
+#chk-wa:hover{background:linear-gradient(135deg,#25D366,#1FA34B);box-shadow:0 4px 24px rgba(37,211,102,.36);transform:translateY(-2px)}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media(max-width:599px){
+  .c-strip{flex-direction:column}
+  .c-actions{align-items:flex-start;width:100%}
+  .c-pizza-wrap{width:clamp(160px,55vw,280px);height:clamp(160px,55vw,280px)}
+}
+@media(min-width:768px){
+  #modal,#movl{display:none!important}
+}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(200,146,61,.22);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- FLASH de transición -->
+<div id="flash"></div>
+
+<!-- ═══════ HEADER ═══════ -->
+<header id="header">
+  <div class="h-logo">
+    <div class="h-logo-wrap">
+      <span class="h-logo-flame">🔥</span>
+      <span class="h-logo-text">FLAME</span>
+    </div>
+  </div>
+  <div class="h-actions">
+    <button class="h-btn" id="cart-btn">🛒<span id="cart-count"></span></button>
+  </div>
+</header>
+
+<!-- ═══════ LANDING ═══════ -->
+<section id="landing">
+  <div class="l-bg"></div>
+  <div class="l-logo" id="l-logo">
+    <div class="l-arch" id="l-arch">
+      <svg id="l-arch-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet"></svg>
+      <div class="l-flame-icon" id="l-flame">
+        <svg viewBox="0 0 48 64" width="48" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="flameGrad" x1="24" y1="4" x2="24" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#CC1100"/>
+              <stop offset="45%" stop-color="#E63329"/>
+              <stop offset="80%" stop-color="#FF6B00"/>
+              <stop offset="100%" stop-color="#FF9800"/>
+            </linearGradient>
+            <linearGradient id="flameInner" x1="24" y1="28" x2="24" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF8C00"/>
+              <stop offset="100%" stop-color="#FFCC00"/>
+            </linearGradient>
+          </defs>
+          <path d="M24 4 C24 4 14 16 10 26 C7 34 9 42 14 48 C17 52 20 55 24 58 C28 55 31 52 34 48 C39 42 41 34 38 26 C34 16 24 4 24 4 Z" fill="url(#flameGrad)"/>
+          <path d="M24 30 C24 30 18 36 18 43 C18 50 21 54 24 56 C27 54 30 50 30 43 C30 36 24 30 24 30 Z" fill="url(#flameInner)" opacity="0.9"/>
+        </svg>
+      </div>
+    </div>
+    <div class="l-flame-text">
+      <div class="l-side-brick"></div>
+      <span>FLAME</span>
+      <div class="l-side-brick"></div>
+    </div>
+  </div>
+  <p class="l-sub">Horno de leña · Buenos Aires</p>
+  <button id="enter-btn">Ver menú</button>
+  <div id="l-fire"></div>
+</section>
+
+<!-- ═══════ CATÁLOGO ═══════ -->
+<main id="catalogo">
+<section class="cat-pizza-section">
+
+  <!-- Imagen contenida de la pizza -->
+  <div class="c-hero-bg">
+    <img id="cat-pizza-img" src="img/fondo-horno.jpg" alt="Pizza">
+  </div>
+
+  <!-- Info overlay: nombre + descripción -->
+  <div class="cat-overlay">
+    <div class="cat-info">
+      <h2 id="hero-nombre">…</h2>
+      <p id="hero-desc"></p>
+    </div>
+  </div>
+
+  <!-- Chips paginados -->
+  <div class="cat-chips-all-wrap">
+    <button class="cat-chips-arrow" id="chips-prev" style="visibility:hidden">‹</button>
+    <div class="cat-chips-all" id="pgrid"></div>
+    <button class="cat-chips-arrow" id="chips-next">›</button>
+  </div>
+
+  <!-- Panel inferior -->
+  <div class="cat-panel">
+    <!-- Overlay acción: precio + bump + qty + botón -->
+    <div class="cat-action-overlay">
+      <div id="bump-mini" style="display:none"></div>
+      <div class="cat-price-row">
+        <div class="qty">
+          <button id="qty-menos">−</button>
+          <input type="number" id="qty-val" value="1" min="1" max="20">
+          <button id="qty-mas">+</button>
+        </div>
+        <span id="hero-precio"></span>
+        <button class="btn-add" id="hero-add">AÑADIR ▶</button>
+      </div>
+    </div>
+    <!-- Tabs ocultos para compatibilidad JS -->
+    <div class="cat-tabs-row" style="display:none">
+      <button class="tab active" data-cat="pizza">Pizzas</button>
+      <button class="tab" data-cat="empanada">Empanadas</button>
+    </div>
+    <div class="menu-list" id="menu-list" style="display:none"></div>
+  </div>
+
+</section>
+
+<!-- ═══ SECCIÓN EMPANADAS ═══ -->
+<section class="emp-section">
+  <div class="emp-header">
+    <h2 class="emp-title">Empanadas</h2>
+    <p class="emp-sub">Horneadas al momento · Masa casera</p>
+  </div>
+  <div class="emp-slider-wrap">
+    <div class="emp-slider" id="emp-slider"></div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="site-footer">
+  <div class="footer-logo">
+    <span class="h-logo-flame">🔥</span>
+    <span class="h-logo-text">FLAME</span>
+  </div>
+  <p class="footer-sub">Horno de leña · Buenos Aires</p>
+  <p class="footer-copy">© 2025 Flame Pizzería · Todos los derechos reservados</p>
+</footer>
+
+</main>
+
+<!-- ═══════ MODAL MOBILE ═══════ -->
+<div id="movl"></div>
+<div id="modal">
+  <div class="mhandle"></div>
+  <button class="mclose" id="mclose">✕</button>
+  <div class="mimg"><img id="m-img" src="" alt=""></div>
+  <h2 id="m-nombre"></h2>
+  <p id="m-desc"></p>
+  <p id="m-precio"></p>
+  <div class="m-qty-row">
+    <div class="qty">
+      <button id="m-qty-menos">−</button>
+      <input type="number" id="m-qty" value="1" min="1" max="20">
+      <button id="m-qty-mas">+</button>
+    </div>
+  </div>
+  <div id="m-bump" style="display:none"></div>
+  <button class="btn-add" id="m-add">Añadir al Carrito</button>
+</div>
+
+<!-- ═══════ CARRITO ═══════ -->
+<div id="covl"></div>
+<aside id="drawer">
+  <div class="dr-head">
+    <h2 class="dr-title">Tu pedido</h2>
+    <button id="dr-close">✕</button>
+  </div>
+  <div id="dr-empty"><span style="font-size:2.5rem;opacity:.3">🍕</span><p>Tu carrito está vacío</p></div>
+  <div id="dr-items"></div>
+  <div class="dr-foot">
+    <div class="dr-total-row">
+      <span class="dr-total-lbl">Total</span>
+      <span id="dr-total">$0</span>
+    </div>
+    <button id="dr-checkout" disabled>🔥 Finalizar pedido</button>
+  </div>
+</aside>
+
+<!-- ═══════ CHECKOUT FORM ═══════ -->
+<div id="chk-ovl"></div>
+<div id="chk-modal">
+  <div class="chk-handle"></div>
+  <div class="chk-head">
+    <h2 class="chk-title">Completar pedido</h2>
+    <button id="chk-close">✕</button>
+  </div>
+  <div id="chk-summary"></div>
+  <div class="chk-fields">
+    <div class="chk-field">
+      <label for="chk-nombre">Nombre completo</label>
+      <input id="chk-nombre" type="text" placeholder="Juan García" autocomplete="name">
+    </div>
+    <div class="chk-field">
+      <label for="chk-tel">Teléfono</label>
+      <input id="chk-tel" type="tel" placeholder="+54 11 1234-5678" autocomplete="tel">
+    </div>
+    <div class="chk-field">
+      <label for="chk-dir">Dirección de entrega</label>
+      <input id="chk-dir" type="text" placeholder="Av. Corrientes 1234, CABA" autocomplete="street-address">
+    </div>
+    <div class="chk-field">
+      <label for="chk-nota">Nota (opcional)</label>
+      <textarea id="chk-nota" placeholder="Sin cebolla, timbre 3B…"></textarea>
+    </div>
+  </div>
+  <div class="chk-pay-section">
+    <span class="chk-pay-lbl">Forma de pago</span>
+    <button id="chk-mp">💳 Pagar con MercadoPago</button>
+    <p class="chk-mp-note" id="chk-mp-note"></p>
+    <button id="chk-wa">📱 Confirmar por WhatsApp</button>
+  </div>
+</div>
+
+<!-- ═══════ POST-COMPRA ═══════ -->
+<div id="postcompra">
+  <div class="pc-oven">
+    <div class="pc-int"></div>
+    <div id="pc-glow"></div>
+    <span id="pc-pizza">🍕</span>
+    <div id="pc-door"></div>
+  </div>
+  <div id="pc-msg">
+    <h2>🔥 Tu pedido entró al horno</h2>
+    <p>Demora estimada: 20 a 30 minutos</p>
+    <p class="pc-hint">Tocá para continuar</p>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   MENÚ — Editá solo este array para cambiar precios
+═══════════════════════════════════════════════ */
+// Fotos placeholder: Foodish API (pizzas reales, gratuitas)
+// Reemplazá cada img con tu foto real cuando la tengas
+const MENU = [
+  {id:"muzzarella",    nombre:"Muzzarella",         descripcion:"Salsa de tomate San Marzano y mozzarella fior di latte. La clásica perfecta, horneada en horno de leña.",         precio:16000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=1200&q=80"},
+  {id:"napolitana",    nombre:"Napolitana",          descripcion:"Salsa de tomate, mozzarella, rodajas de tomate natural, ajo y albahaca fresca. Un clásico italiano.",             precio:23000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80"},
+  {id:"jamon-morrones",nombre:"Jamón y Morrones",   descripcion:"Mozzarella, jamón cocido premium y morrones asados. Equilibrio perfecto de sabores.",                             precio:28000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1200&q=80"},
+  {id:"fugazzeta",     nombre:"Fugazzeta Rellena",  descripcion:"Cebolla caramelizada y mozzarella abundante entre dos capas de masa. La reina porteña.",                          precio:26000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=1200&q=80"},
+  {id:"roquefort",     nombre:"Roquefort",           descripcion:"Mozzarella, roquefort francés y nueces tostadas. Intensa, cremosa, elegante.",                                   precio:26000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1528137871618-79d2761e3fd5?w=1200&q=80"},
+  {id:"calabresa",     nombre:"Calabresa",           descripcion:"Salsa de tomate, mozzarella y longaniza calabresa especiada. Picante y adictiva.",                               precio:23000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=1200&q=80"},
+  {id:"tres-quesos",   nombre:"Tres Quesos",         descripcion:"Mozzarella, roquefort y provolone. Tres quesos, un solo amor.",                                                  precio:30000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1548369937-47519962c11a?w=1200&q=80"},
+  {id:"provolone",     nombre:"Provolone",           descripcion:"Mozzarella y provolone rallado. Simple, sabrosísima.",                                                           precio:26000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=1200&q=80"},
+  {id:"hawaiana",      nombre:"Hawaiana",             descripcion:"Mozzarella, jamón y ananá caramelizado.",                                                                              precio:26000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&q=80"},
+  {id:"funghi",        nombre:"Funghi",               descripcion:"Mozzarella, champignones salteados y ajo.",                                                                            precio:24000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1620374645498-af6bd681a0bd?w=1200&q=80"},
+  {id:"cuatro-estaciones",nombre:"Cuatro Estaciones", descripcion:"Jamón, morrones, aceitunas y champignones. Un clásico para compartir.",                                              precio:32000, cat:"pizza",    acomp:false, img:"https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=1200&q=80"},
+  {id:"rucula",        nombre:"Rúcula y Parmesano", descripcion:"Mozzarella, rúcula fresca y parmesano en escamas. Fresca y elegante.",           precio:30000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=1200&q=80"},
+  {id:"verdura",       nombre:"Verdura",             descripcion:"Espinaca, cebolla, morrón y mozzarella. La opción verde perfecta.",              precio:24000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=1200&q=80"},
+  {id:"pollo",         nombre:"Pollo al Pesto",      descripcion:"Pechuga de pollo, pesto de albahaca y mozzarella. Fresco y sabroso.",            precio:28000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1200&q=80"},
+  {id:"anchoas",       nombre:"Anchoas",             descripcion:"Salsa de tomate, mozzarella y filetes de anchoa. Intensa y marina.",             precio:26000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1528137871618-79d2761e3fd5?w=1200&q=80"},
+  {id:"palmitos",      nombre:"Palmitos",            descripcion:"Mozzarella, palmitos y aceitunas negras. Suave y diferente.",                    precio:25000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=1200&q=80"},
+  {id:"berenjena",     nombre:"Berenjena",           descripcion:"Berenjenas asadas, mozzarella y ajo. Textura y profundidad de sabor.",           precio:24000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=1200&q=80"},
+  {id:"panceta",       nombre:"Panceta y Cebolla",   descripcion:"Panceta ahumada, cebolla caramelizada y mozzarella. Sabor intenso.",            precio:28000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1548369937-47519962c11a?w=1200&q=80"},
+  {id:"doble-muzza",   nombre:"Doble Muzzarella",    descripcion:"El doble de mozzarella fior di latte. Para los que no se conforman.",           precio:22000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=1200&q=80"},
+  {id:"especial",      nombre:"Especial Flame",      descripcion:"Jamón, morrones, aceitunas, huevo y mozzarella. La pizza completa.",             precio:34000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=1200&q=80"},
+  {id:"diavola",       nombre:"Diavola",             descripcion:"Salame picante, guindilla y mozzarella. Para los valientes.",                   precio:29000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80"},
+  {id:"cuatro-quesos", nombre:"Cuatro Quesos",       descripcion:"Mozzarella, roquefort, provolone y brie. La pizza más cremosa.",                precio:34000, cat:"pizza", acomp:false, img:"https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=1200&q=80"},
+  {id:"faina",         nombre:"Faína",               descripcion:"Masa de garbanzo, aceite de oliva y sal gruesa.",                                                                precio:1800,  cat:"empanada", acomp:true,  img:""},
+  {id:"fainazzeta",    nombre:"Fainazzeta",          descripcion:"Faína con mozzarella gratinada al horno. El upgrade definitivo.",                                                precio:3200,  cat:"empanada", acomp:true,  img:""},
+  {id:"emp-carne",     nombre:"Empanada de Carne",   descripcion:"Carne picada con cebolla, huevo, aceitunas y especias. Horneada al momento.",                                   precio:2200,  cat:"empanada", acomp:false, img:""},
+  {id:"emp-jq",        nombre:"Empanada Jamón y Q.", descripcion:"Jamón cocido y queso cremoso en masa casera crocante.",                                                          precio:2200,  cat:"empanada", acomp:false, img:""},
+  {id:"emp-pollo",     nombre:"Empanada de Pollo",   descripcion:"Pollo desmenuzado con morrón, cebolla y especias.",                                                             precio:2200,  cat:"empanada", acomp:false, img:""},
+  {id:"emp-verdura",   nombre:"Empanada de Verdura", descripcion:"Espinaca, ricota y huevo duro. Opción vegetariana.",                                                            precio:2200,  cat:"empanada", acomp:false, img:""},
+  {id:"docena",        nombre:"Docena de Empanadas", descripcion:"12 empanadas a elección. Pedí la combinación al confirmar.",                                                    precio:25000, cat:"empanada", acomp:false, img:""},
+];
+const ACOMPS = MENU.filter(i => i.acomp);
+const WA_NUM = "5491121617331";
+// MercadoPago: pegá acá el link de tu checkout de MP (dejalo vacío para activar solo WhatsApp)
+// Ejemplo: "https://www.mercadopago.com.ar/checkout/v1/redirect?pref_id=TU_PREF_ID"
+const MP_LINK = "";
+
+/* ═══════════════════════════════════════════════
+   CARRITO
+═══════════════════════════════════════════════ */
+const KEY = "flame_cart";
+const getCart  = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch{ return []; } };
+const saveCart = c => localStorage.setItem(KEY, JSON.stringify(c));
+const fmt      = n => n.toLocaleString("es-AR");
+const dispatch = () => window.dispatchEvent(new Event("cartUpdate"));
+
+function addItem(item) {
+  const c = getCart();
+  const ex = c.find(i => i.id === item.id && i.precio === item.precio);
+  if (ex) ex.qty += item.qty;
+  else c.push({...item});
+  saveCart(c); dispatch();
+}
+function changeQty(idx, d) {
+  const c = getCart();
+  if (!c[idx]) return;
+  c[idx].qty = Math.max(1, c[idx].qty + d);
+  saveCart(c); dispatch();
+}
+function removeItem(idx) {
+  const c = getCart();
+  c.splice(idx,1);
+  saveCart(c); dispatch();
+}
+function clearCart() { saveCart([]); dispatch(); }
+function total() { return getCart().reduce((a,i)=>a+i.precio*i.qty,0); }
+function totalQty() { return getCart().reduce((a,i)=>a+i.qty,0); }
+
+/* ═══════════════════════════════════════════════
+   UI CARRITO
+═══════════════════════════════════════════════ */
+function renderCart() {
+  const cart = getCart();
+  const qty  = totalQty();
+  const cc   = document.getElementById("cart-count");
+  if (cc) { cc.textContent = qty||""; cc.style.display = qty?"flex":"none"; }
+
+  const items  = document.getElementById("dr-items");
+  const empty  = document.getElementById("dr-empty");
+  const totEl  = document.getElementById("dr-total");
+  const chkBtn = document.getElementById("dr-checkout");
+  if (!items) return;
+
+  if (!cart.length) {
+    empty.style.display="flex"; items.innerHTML=""; totEl.textContent="$0"; chkBtn.disabled=true; return;
+  }
+  empty.style.display="none"; chkBtn.disabled=false;
+  totEl.textContent = "$"+fmt(total());
+  items.innerHTML = cart.map((it,i)=>`
+    <div class="dline">
+      <div class="dli">
+        <span class="dln">${it.nombre}</span>
+        <span class="dlp">$${fmt(it.precio*it.qty)}</span>
+      </div>
+      <div class="dlc">
+        <button class="qb" onclick="changeQty(${i},-1)">−</button>
+        <span class="qv">${it.qty}</span>
+        <button class="qb" onclick="changeQty(${i},1)">+</button>
+        <button class="db" onclick="removeItem(${i})">✕</button>
+      </div>
+    </div>`).join("");
+}
+
+function openDrawer() {
+  document.getElementById("drawer").classList.add("on");
+  document.getElementById("covl").classList.add("on");
+  document.body.style.overflow="hidden";
+  renderCart();
+}
+function closeDrawer() {
+  document.getElementById("drawer").classList.remove("on");
+  document.getElementById("covl").classList.remove("on");
+  document.body.style.overflow="";
+}
+
+window.addEventListener("cartUpdate", renderCart);
+
+/* ═══════════════════════════════════════════════
+   CATÁLOGO STATE
+═══════════════════════════════════════════════ */
+let activeCat = "pizza";
+let selected  = null;
+
+const PLACEHOLDER_COLORS = [
+  ['#8B3A10','#4A1A06'],['#7A2810','#3A1008'],['#9B4A15','#4D1A06'],
+  ['#6B300E','#3A1506'],['#A04018','#501508'],['#7D3512','#3D1206'],
+  ['#952E10','#481208'],['#6A2C0C','#301004'],
+];
+function placeholder(nombre) {
+  const n = nombre||'';
+  const ci = n.length % PLACEHOLDER_COLORS.length;
+  const [c1,c2] = PLACEHOLDER_COLORS[ci];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+    <defs>
+      <radialGradient id="bg${ci}" cx="40%" cy="35%" r="75%">
+        <stop offset="0%" stop-color="${c1}"/>
+        <stop offset="60%" stop-color="${c2}"/>
+        <stop offset="100%" stop-color="#050301"/>
+      </radialGradient>
+      <radialGradient id="hot${ci}" cx="40%" cy="35%" r="45%">
+        <stop offset="0%" stop-color="#FF9020" stop-opacity=".3"/>
+        <stop offset="100%" stop-color="#FF5500" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="sf"><feGaussianBlur stdDeviation="8"/></filter>
+    </defs>
+    <rect width="400" height="400" fill="url(#bg${ci})"/>
+    <ellipse cx="190" cy="185" rx="130" ry="120" fill="${c1}" opacity=".4" filter="url(#sf)"/>
+    <rect width="400" height="400" fill="url(#hot${ci})"/>
+    <text x="195" y="210" font-family="serif" font-size="110" text-anchor="middle" opacity=".82">🍕</text>
+    <rect x="0" y="310" width="400" height="90" fill="rgba(5,2,1,.92)"/>
+    <line x1="0" y1="310" x2="400" y2="310" stroke="rgba(200,146,61,.18)" stroke-width="1"/>
+  </svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+function selectItem(item) {
+  selected = item;
+
+  // Crossfade de la imagen contenida — preloadea, fallback al horno si falla
+  const bgWrap = document.querySelector(".c-hero-bg");
+  const pizzaImg = document.getElementById("cat-pizza-img");
+  bgWrap.style.opacity = "0";
+  const tryUrl = item.img;
+  const applyImg = (url) => {
+    pizzaImg.src = url;
+    bgWrap.style.opacity = "1";
+  };
+  if (tryUrl) {
+    const probe = new Image();
+    probe.onload  = () => applyImg(tryUrl);
+    probe.onerror = () => applyImg("img/fondo-horno.jpg");
+    probe.src = tryUrl;
+    setTimeout(() => { if (!probe.complete) applyImg("img/fondo-horno.jpg"); }, 800);
+  } else {
+    setTimeout(() => applyImg("img/fondo-horno.jpg"), 220);
+  }
+
+  // Texto
+  document.getElementById("hero-nombre").textContent = item.nombre;
+  document.getElementById("hero-desc").textContent   = item.descripcion;
+  document.getElementById("hero-precio").textContent = "$"+fmt(item.precio);
+  document.getElementById("qty-val").value = 1;
+
+  renderBumpMini(item);
+  document.querySelectorAll(".pchip").forEach(c=>c.classList.toggle("active", c.dataset.id===item.id));
+}
+
+function renderBumpMini(item) {
+  const el = document.getElementById("bump-mini");
+  if (!el) return;
+  if (item.cat !== "pizza") { el.style.display="none"; return; }
+  el.style.display = "flex";
+  el.innerHTML = ACOMPS.map(a=>`
+    <div class="bm-item">
+      <input type="checkbox" id="bm-${a.id}" class="bm-chk" data-id="${a.id}" data-nombre="${a.nombre}" data-precio="${a.precio}">
+      <label for="bm-${a.id}">${a.nombre}</label>
+      <span class="bm-precio">$${fmt(a.precio)}</span>
+    </div>`).join("");
+}
+
+function renderBump(item) {
+  const bump  = document.getElementById("order-bump");
+  const lista = document.getElementById("bump-lista");
+  if (item.cat !== "pizza") { bump.style.display="none"; return; }
+  bump.style.display="block";
+  lista.innerHTML = ACOMPS.map(a=>`
+    <div class="bi">
+      <label class="bl">
+        <input type="checkbox" class="bchk" data-id="${a.id}" data-nombre="${a.nombre}" data-precio="${a.precio}">
+        <span class="bn">${a.nombre}</span>
+        <span class="bp">$${fmt(a.precio)}</span>
+      </label>
+      <div class="bqw" id="bqw-${a.id}" style="display:none">
+        <button onclick="bumpQty('${a.id}',-1)">−</button>
+        <span id="bqv-${a.id}">1</span>
+        <button onclick="bumpQty('${a.id}',1)">+</button>
+      </div>
+    </div>`).join("");
+  lista.querySelectorAll(".bchk").forEach(c=>c.addEventListener("change",()=>{
+    document.getElementById("bqw-"+c.dataset.id).style.display=c.checked?"flex":"none";
+  }));
+}
+window.bumpQty=(id,d)=>{
+  const el=document.getElementById("bqv-"+id);
+  if(el) el.textContent=Math.max(1,parseInt(el.textContent)+d);
+};
+
+function renderFeatured() {
+  const el = document.getElementById("featured");
+  const items = MENU.filter(i=>i.cat===activeCat&&!i.acomp&&i.dest).slice(0,4);
+  const fallback = items.length < 2 ? MENU.filter(i=>i.cat===activeCat&&!i.acomp).slice(0,4) : items;
+  el.innerHTML = fallback.map(item=>`
+    <div class="fchip ${selected?.id===item.id?"active":""}" data-id="${item.id}">
+      <div class="ci"><img src="${item.img||''}" alt="${item.nombre}" onerror="this.src=placeholder(this.alt)"></div>
+      <span class="cn">${item.nombre.split(" ").slice(0,2).join(" ")}</span>
+    </div>`).join("");
+  el.querySelectorAll(".fchip").forEach(c=>c.addEventListener("click",()=>{
+    const it=MENU.find(i=>i.id===c.dataset.id); if(it) selectItem(it);
+  }));
+}
+
+const PAGE_SIZE = 7;
+let chipsPage = 0;
+
+function renderChipsPage() {
+  const pizzas  = MENU.filter(i=>i.cat==="pizza"&&!i.acomp);
+  const pgrid   = document.getElementById("pgrid");
+  const btnPrev = document.getElementById("chips-prev");
+  const btnNext = document.getElementById("chips-next");
+
+  pgrid.innerHTML = pizzas.map(item=>`
+    <div class="pchip ${selected?.id===item.id?"active":""}" data-id="${item.id}">
+      <div class="ci"><img src="${item.img||''}" alt="${item.nombre}" onerror="this.src=placeholder(this.alt)"></div>
+      <span class="cn">${item.nombre.split(" ").slice(0,2).join(" ")}</span>
+    </div>`).join("");
+  pgrid.querySelectorAll(".pchip").forEach(c=>c.addEventListener("click",()=>{
+    const it=MENU.find(i=>i.id===c.dataset.id); if(it) selectItem(it);
+  }));
+
+  // Flechas: scrollean la fila
+  if (btnPrev) { btnPrev.style.visibility="visible"; btnPrev.onclick=()=>pgrid.scrollBy({left:-180,behavior:"smooth"}); }
+  if (btnNext) { btnNext.style.visibility="visible"; btnNext.onclick=()=>pgrid.scrollBy({left:180,behavior:"smooth"}); }
+}
+
+function renderGrid() {
+  const items  = MENU.filter(i=>i.cat===activeCat&&!i.acomp);
+  const pgrid  = document.getElementById("pgrid");
+  const listEl = document.getElementById("menu-list");
+
+  if (activeCat === "pizza") {
+    pgrid.style.display  = "flex";
+    listEl.style.display = "none";
+    chipsPage = 0;
+    renderChipsPage();
+  } else {
+    pgrid.style.display  = "none";
+    listEl.style.display = "block";
+    listEl.innerHTML = items.map(item=>`
+      <div class="mlist-item" data-id="${item.id}">
+        <div class="mlist-info">
+          <div class="mlist-nombre">${item.nombre}</div>
+          <div class="mlist-desc">${item.descripcion}</div>
+        </div>
+        <div class="mlist-right">
+          <span class="mlist-precio">$${fmt(item.precio)}</span>
+          <button class="mlist-add" data-id="${item.id}">+ Agregar</button>
+        </div>
+      </div>`).join("");
+    listEl.querySelectorAll(".mlist-add").forEach(btn=>{
+      btn.addEventListener("click", e=>{
+        e.stopPropagation();
+        const it = MENU.find(i=>i.id===btn.dataset.id);
+        if (!it) return;
+        addItem({id:it.id, nombre:it.nombre, precio:it.precio, qty:1});
+        btn.textContent="✓"; btn.style.color="#8AD67A"; btn.style.borderColor="#5A9A4A";
+        setTimeout(()=>{ btn.textContent="+ Agregar"; btn.style.color=""; btn.style.borderColor=""; },1200);
+      });
+    });
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   MODAL MOBILE
+═══════════════════════════════════════════════ */
+function openModal(item) {
+  const mimg = document.getElementById("m-img");
+  mimg.src = item.img||"";
+  mimg.onerror = ()=>{ mimg.onerror=null; mimg.src=placeholder(); };
+  document.getElementById("m-nombre").textContent = item.nombre;
+  document.getElementById("m-desc").textContent   = item.descripcion;
+  document.getElementById("m-precio").textContent = "$"+fmt(item.precio);
+  document.getElementById("m-qty").value = 1;
+  const mb = document.getElementById("m-bump");
+  if (item.cat==="pizza") {
+    mb.style.display="block";
+    mb.innerHTML = '<p class="bump-title">¿Sumás para acompañar?</p>' +
+      ACOMPS.map(a=>`
+        <div class="bi">
+          <label class="bl">
+            <input type="checkbox" class="mbchk" data-id="${a.id}" data-nombre="${a.nombre}" data-precio="${a.precio}">
+            <span class="bn">${a.nombre}</span>
+            <span class="bp">$${fmt(a.precio)}</span>
+          </label>
+          <div class="bqw" id="mbqw-${a.id}" style="display:none">
+            <button onclick="mbQty('${a.id}',-1)">−</button>
+            <span id="mbqv-${a.id}">1</span>
+            <button onclick="mbQty('${a.id}',1)">+</button>
+          </div>
+        </div>`).join("");
+    mb.querySelectorAll(".mbchk").forEach(c=>c.addEventListener("change",()=>{
+      document.getElementById("mbqw-"+c.dataset.id).style.display=c.checked?"flex":"none";
+    }));
+  } else { mb.style.display="none"; }
+  document.getElementById("modal").classList.add("on");
+  document.getElementById("movl").classList.add("on");
+  document.body.style.overflow="hidden";
+}
+window.mbQty=(id,d)=>{
+  const el=document.getElementById("mbqv-"+id);
+  if(el) el.textContent=Math.max(1,parseInt(el.textContent)+d);
+};
+function closeModal() {
+  document.getElementById("modal").classList.remove("on");
+  document.getElementById("movl").classList.remove("on");
+  document.body.style.overflow="";
+}
+
+/* ═══════════════════════════════════════════════
+   LOGO: ARCO DE LADRILLOS SVG
+═══════════════════════════════════════════════ */
+function buildLogoArch() {
+  const svg = document.getElementById('l-arch-svg');
+  if (!svg) return;
+
+  /* Parámetros del arco — voussoir (cuña trapezoidal) */
+  const cx=250, cy=285;
+  const RO=248, RI=198;              /* grosor 50px — ladrillos finitos */
+  const N=7, totalDeg=180, gapDeg=7;
+  const brickDeg=(totalDeg-(N-1)*gapDeg)/N;
+  const startDeg=-90;
+
+  const d2r=d=>d*Math.PI/180;
+  const pt=(R,deg)=>{
+    const a=d2r(deg);
+    return (cx+R*Math.sin(a)).toFixed(2)+','+(cy-R*Math.cos(a)).toFixed(2);
+  };
+  const quad=(Ri,Ro,a1,a2)=>[pt(Ro,a1),pt(Ro,a2),pt(Ri,a2),pt(Ri,a1)].join(' ');
+
+  let h='';
+  for(let i=0;i<N;i++){
+    const a1=startDeg+i*(brickDeg+gapDeg);
+    const a2=a1+brickDeg;
+    const outerStripe=13; /* franja naranja borde exterior */
+    /* Base roja — ladrillo completo */
+    h+=`<polygon class="lbrick" id="lbrick${i}" points="${quad(RI,RO,a1,a2)}" fill="#E63329"/>`;
+    /* Franja naranja SOLO borde exterior (convexo) */
+    h+=`<polygon points="${quad(RO-outerStripe,RO,a1,a2)}" fill="#FF8C00"/>`;
+  }
+
+  svg.setAttribute('viewBox','0 0 500 285');
+  svg.setAttribute('preserveAspectRatio','xMidYMax meet');
+  svg.innerHTML=h;
+}
+
+/* ═══════════════════════════════════════════════
+   ANIMACIÓN: ENTRAR AL HORNO
+═══════════════════════════════════════════════ */
+function enterOven() {
+  const landing  = document.getElementById("landing");
+  const catalogo = document.getElementById("catalogo");
+  const flash    = document.getElementById("flash");
+
+  if (!window.gsap) {
+    landing.style.transition = "opacity 0.5s";
+    landing.style.opacity = "0";
+    setTimeout(() => showCatalog(landing, catalogo), 520);
+    return;
+  }
+
+  const bricks = document.querySelectorAll(".lbrick");
+  const flame  = document.getElementById("l-flame");
+  const sub    = document.querySelector(".l-sub");
+  const btn    = document.getElementById("enter-btn");
+  const fire   = document.getElementById("l-fire");
+
+  btn.disabled = true;
+
+  gsap.timeline({ onComplete: () => showCatalog(landing, catalogo) })
+    // 1. Sub y botón se desvanecen
+    .to([sub, btn], { opacity:0, y:14, duration:0.22, ease:"power2.in" })
+    // 2. Ladrillos explotan radialmente hacia afuera
+    .to(bricks, {
+      opacity: 0,
+      scale: 0.2,
+      x: (i) => {
+        const angle = (i / bricks.length) * Math.PI - Math.PI/2;
+        return Math.cos(angle) * gsap.utils.random(300, 700);
+      },
+      y: (i) => {
+        const angle = (i / bricks.length) * Math.PI - Math.PI/2;
+        return Math.sin(angle) * gsap.utils.random(200, 500) - 100;
+      },
+      rotation: () => gsap.utils.random(-480, 480),
+      duration: 0.9,
+      ease: "power3.in",
+      stagger: { amount: 0.18, from: "edges" }
+    }, "-=0.05")
+    // 3. Llama explota y llena la pantalla
+    .to(flame, { scale:28, opacity:0.95, duration:0.75, ease:"power3.in" }, "-=0.85")
+    // 4. Overlay de fuego
+    .to(fire,  { opacity:1, scale:3, borderRadius:"0%", duration:0.3, ease:"power2.in" }, "-=0.3")
+    // 5. Flash blanco-naranja
+    .to(flash, { opacity:1, duration:0.18 }, "-=0.08")
+    .to(landing, { opacity:0, duration:0.08 });
+}
+
+function showCatalog(landing, catalogo) {
+  const flash = document.getElementById("flash");
+  landing.style.display  = "none";
+  catalogo.style.display = "flex";
+
+  if (window.gsap) {
+    gsap.to(flash, { opacity: 0, duration: 0.5, ease: "power2.out" });
+    gsap.to(catalogo, { opacity: 1, duration: 0.6, ease: "power2.out" });
+    gsap.from(".cat-overlay", { y: -20, opacity: 0, duration: 0.7, delay: 0.2, ease: "power3.out" });
+    gsap.from(".cat-panel",   { y: 30, opacity: 0, duration: 0.6, delay: 0.35, ease: "power2.out" });
+  } else {
+    flash.style.transition  = "opacity 0.5s ease";
+    flash.style.opacity     = "0";
+    catalogo.style.transition = "opacity 0.6s ease";
+    requestAnimationFrame(()=> catalogo.style.opacity = "1");
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   POST-COMPRA
+═══════════════════════════════════════════════ */
+function showPostCompra() {
+  const ov = document.getElementById("postcompra");
+  ov.style.display = "flex";
+  if (!window.gsap) {
+    ov.addEventListener("click",()=>{ ov.style.display="none"; },{once:true});
+    return;
+  }
+  const pizza = document.getElementById("pc-pizza");
+  const door  = document.getElementById("pc-door");
+  const glow  = document.getElementById("pc-glow");
+  const msg   = document.getElementById("pc-msg");
+  gsap.set(ov,{opacity:0});
+  gsap.timeline()
+    .to(ov,{opacity:1,duration:.5})
+    .fromTo(pizza,{y:160,opacity:0,scale:.6},{y:0,opacity:1,scale:1,duration:.9,ease:"back.out(1.5)"})
+    .to(pizza,{y:-26,scale:.64,duration:.75,ease:"power2.inOut"},"+=.2")
+    .to(door, {scaleY:1,transformOrigin:"top center",duration:.65,ease:"power3.inOut"},"-=.1")
+    .to(glow, {opacity:1,scale:1.2,duration:.5,ease:"power2.out"},"-=.3")
+    .from(msg, {y:22,opacity:0,duration:.6,ease:"power3.out"},"-=.1");
+  ov.addEventListener("click",()=>{
+    gsap.to(ov,{opacity:0,duration:.35,onComplete:()=>{
+      ov.style.display="none";
+      gsap.set([pizza,door,glow,msg],{clearProps:"all"});
+    }});
+  },{once:true});
+}
+
+/* ═══════════════════════════════════════════════
+   CHECKOUT FORM
+═══════════════════════════════════════════════ */
+function openCheckout() {
+  if (!getCart().length) return;
+  // Render resumen
+  const sumEl = document.getElementById("chk-summary");
+  sumEl.innerHTML = getCart().map(i=>`
+    <div class="chk-row">
+      <span>${i.nombre} ×${i.qty}</span>
+      <span>$${fmt(i.precio * i.qty)}</span>
+    </div>`).join("") +
+    `<div class="chk-total-row"><span>Total</span><span>$${fmt(total())}</span></div>`;
+  // Estado botón MP
+  const mpBtn  = document.getElementById("chk-mp");
+  const mpNote = document.getElementById("chk-mp-note");
+  if (!MP_LINK) {
+    mpBtn.disabled = true;
+    mpNote.textContent = "Próximamente — configurá tu link de pago en el código";
+  } else {
+    mpBtn.disabled = false;
+    mpNote.textContent = "";
+  }
+  document.getElementById("chk-ovl").classList.add("on");
+  document.getElementById("chk-modal").classList.add("on");
+  document.body.style.overflow = "hidden";
+}
+function closeCheckout() {
+  document.getElementById("chk-ovl").classList.remove("on");
+  document.getElementById("chk-modal").classList.remove("on");
+  document.body.style.overflow = "";
+}
+function getChkData() {
+  return {
+    nombre: document.getElementById("chk-nombre").value.trim(),
+    tel:    document.getElementById("chk-tel").value.trim(),
+    dir:    document.getElementById("chk-dir").value.trim(),
+    nota:   document.getElementById("chk-nota").value.trim(),
+  };
+}
+function buildMsg(metodo) {
+  const d = getChkData();
+  const lineas = getCart().map(i=>`• ${i.nombre} ×${i.qty} — $${fmt(i.precio * i.qty)}`).join("\n");
+  const extra  = [
+    d.nombre && `👤 ${d.nombre}`,
+    d.tel    && `📞 ${d.tel}`,
+    d.dir    && `📍 ${d.dir}`,
+    d.nota   && `📝 ${d.nota}`,
+  ].filter(Boolean).join("\n");
+  return `🔥 *Pedido Flame*\n\n${lineas}\n\n*Total: $${fmt(total())}*\n\n${extra}\n\n💳 Pago: ${metodo}`;
+}
+function validarChk() {
+  const d = getChkData();
+  if (!d.nombre || !d.tel || !d.dir) {
+    alert("Completá nombre, teléfono y dirección para continuar.");
+    return false;
+  }
+  return true;
+}
+function submitWA() {
+  if (!validarChk()) return;
+  window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(buildMsg("Efectivo / A convenir"))}`, "_blank");
+  closeCheckout(); closeDrawer();
+  setTimeout(()=>{ showPostCompra(); clearCart(); }, 400);
+}
+function submitMP() {
+  if (!validarChk() || !MP_LINK) return;
+  window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(buildMsg("MercadoPago"))}`, "_blank");
+  setTimeout(()=> window.open(MP_LINK, "_blank"), 350);
+  closeCheckout(); closeDrawer();
+  setTimeout(()=>{ showPostCompra(); clearCart(); }, 800);
+}
+
+/* ═══════════════════════════════════════════════
+   WHATSAPP (legacy, no usada directo)
+═══════════════════════════════════════════════ */
+function pedirWA() {
+  const cart = getCart();
+  if (!cart.length) return;
+  const lineas = cart.map(i=>`${i.qty}x ${i.nombre} — $${fmt(i.precio)}`).join("\n");
+  const msg = `🔥 *Pedido Flame*\n\n${lineas}\n\n*Total: $${fmt(total())}*`;
+  window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+/* ═══════════════════════════════════════════════
+   INIT — TODO desde aquí, sin DOMContentLoaded
+═══════════════════════════════════════════════ */
+
+// Construye el arco SVG del logo
+buildLogoArch();
+
+// Renderizar slider de empanadas
+(function renderEmpanadas(){
+  const slider = document.getElementById("emp-slider");
+  if (!slider) return;
+  const emps = MENU.filter(i => i.cat === "empanada" && !i.acomp);
+  slider.innerHTML = emps.map(item => `
+    <div class="emp-card" data-id="${item.id}">
+      <div class="emp-card-nombre">${item.nombre}</div>
+      <div class="emp-card-desc">${item.descripcion}</div>
+      <div class="emp-card-footer">
+        <span class="emp-card-precio">$${fmt(item.precio)}</span>
+        <button class="emp-card-add" data-id="${item.id}">+</button>
+      </div>
+    </div>`).join("");
+  slider.querySelectorAll(".emp-card-add").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const it = MENU.find(i => i.id === btn.dataset.id);
+      if (!it) return;
+      addItem({id:it.id, nombre:it.nombre, precio:it.precio, qty:1});
+      btn.textContent = "✓"; btn.style.background = "#5A9A4A";
+      setTimeout(() => { btn.textContent = "+"; btn.style.background = ""; }, 1200);
+    });
+  });
+})();
+
+// Landing: inicializa primer item
+(function(){
+  const primera = MENU.find(i=>i.cat==="pizza"&&!i.acomp);
+  if (primera) selectItem(primera);
+  renderGrid();
+  renderCart();
+})();
+
+// Botón entrar
+document.getElementById("enter-btn").addEventListener("click", enterOven);
+
+// Preview shortcut: ?catalog bypasses landing
+if (new URLSearchParams(location.search).get("catalog") !== null) {
+  const _l = document.getElementById("landing");
+  const _c = document.getElementById("catalogo");
+  if (_l) _l.style.display = "none";
+  if (_c) { _c.style.display = "flex"; _c.style.opacity = "1"; }
+}
+
+// Tabs
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    activeCat = btn.dataset.cat;
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    // Al cambiar a empanadas, volver imagen del horno
+    if (activeCat !== "pizza") {
+      const bgWrap2 = document.querySelector(".c-hero-bg");
+      const pizzaImg2 = document.getElementById("cat-pizza-img");
+      bgWrap2.style.opacity="0";
+      setTimeout(()=>{ pizzaImg2.src="img/fondo-horno.jpg"; bgWrap2.style.opacity="1"; },220);
+    } else {
+      const primero = MENU.find(i=>i.cat==="pizza"&&!i.acomp);
+      if (primero) selectItem(primero);
+    }
+    renderGrid();
+  });
+});
+
+
+// Qty controls (hero)
+document.getElementById("qty-menos").addEventListener("click",()=>{
+  const i=document.getElementById("qty-val"); if(+i.value>1) i.value=+i.value-1;
+});
+document.getElementById("qty-mas").addEventListener("click",()=>{
+  const i=document.getElementById("qty-val"); i.value=+i.value+1;
+});
+
+// Añadir al carrito (hero)
+document.getElementById("hero-add").addEventListener("click",()=>{
+  if (!selected) return;
+  const qty = parseInt(document.getElementById("qty-val").value||1);
+  addItem({id:selected.id, nombre:selected.nombre, precio:selected.precio, qty});
+  // Bump mini checkboxes
+  document.querySelectorAll(".bm-chk:checked").forEach(c=>{
+    addItem({id:c.dataset.id, nombre:c.dataset.nombre, precio:+c.dataset.precio, qty:1});
+    c.checked = false;
+  });
+  const btn=document.getElementById("hero-add");
+  btn.textContent="✓ Agregado"; btn.classList.add("ok");
+  setTimeout(()=>{ btn.textContent="Añadir al Carrito"; btn.classList.remove("ok"); },1500);
+  document.getElementById("qty-val").value=1;
+});
+
+// Modal mobile
+document.getElementById("mclose").addEventListener("click", closeModal);
+document.getElementById("movl").addEventListener("click", closeModal);
+document.getElementById("m-qty-menos").addEventListener("click",()=>{
+  const i=document.getElementById("m-qty"); if(+i.value>1) i.value=+i.value-1;
+});
+document.getElementById("m-qty-mas").addEventListener("click",()=>{
+  const i=document.getElementById("m-qty"); i.value=+i.value+1;
+});
+document.getElementById("m-add").addEventListener("click",()=>{
+  const nombre  = document.getElementById("m-nombre").textContent;
+  const precio  = parseInt(document.getElementById("m-precio").textContent.replace(/\D/g,""));
+  const qty     = parseInt(document.getElementById("m-qty").value||1);
+  const item    = MENU.find(i=>i.nombre===nombre);
+  if (!item) return;
+  addItem({id:item.id, nombre, precio, qty});
+  document.querySelectorAll(".mbchk:checked").forEach(c=>{
+    const qv=document.getElementById("mbqv-"+c.dataset.id);
+    addItem({id:c.dataset.id, nombre:c.dataset.nombre, precio:+c.dataset.precio, qty:qv?+qv.textContent:1});
+  });
+  closeModal();
+});
+
+// Carrito
+document.getElementById("cart-btn").addEventListener("click", openDrawer);
+document.getElementById("dr-close").addEventListener("click", closeDrawer);
+document.getElementById("covl").addEventListener("click", closeDrawer);
+document.getElementById("dr-checkout").addEventListener("click",()=>{
+  closeDrawer();
+  setTimeout(openCheckout, 320);
+});
+document.getElementById("chk-close").addEventListener("click", closeCheckout);
+document.getElementById("chk-ovl").addEventListener("click", closeCheckout);
+document.getElementById("chk-wa").addEventListener("click", submitWA);
+document.getElementById("chk-mp").addEventListener("click", submitMP);
+
+// Glow GSAP si disponible
+if (window.gsap) {
+  // Chip hover glow
+  document.addEventListener("mouseover",e=>{
+    const ci=e.target.closest(".pchip,.fchip")?.querySelector(".ci");
+    if(ci) gsap.to(ci,{boxShadow:"0 0 16px 3px rgba(243,155,45,.5)",duration:.22,overwrite:true});
+  });
+  document.addEventListener("mouseout",e=>{
+    const chip=e.target.closest(".pchip,.fchip");
+    const ci=chip?.querySelector(".ci");
+    if(ci&&!chip.classList.contains("active")) gsap.to(ci,{boxShadow:"none",duration:.28,overwrite:true});
+  });
+}
+
+</script>
+</body>
+</html>
